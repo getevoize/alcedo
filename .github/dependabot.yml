@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directories: [/app, /provider, /runner]
+    schedule:
+      interval: weekly
+    groups:
+      go:
+        patterns: ["*"]
+        exclude-patterns: [go.laravel.com]
+    # Laravel Go is a 0.x beta with breaking changes between releases, so it
+    # gets its own pull request and an upgrade on purpose.
+
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

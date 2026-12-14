@@ -1,0 +1,35 @@
+name: Broken provider
+description: A provider stopped working, usually because the vendor changed its site.
+title: "Broken provider: "
+labels: [provider, broken-provider]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste passwords, invoice contents, or screenshots with personal data into this issue.
+  - type: input
+    id: provider
+    attributes:
+      label: Provider
+      placeholder: spotify
+    validations:
+      required: true
+  - type: input
+    id: step
+    attributes:
+      label: Failing step
+      description: Alcedo shows the provider version and the step that failed.
+      placeholder: "spotify 1, step 2: extract"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: The error Alcedo showed, and what you saw on the vendor's page.
+    validations:
+      required: true
+  - type: input
+    id: since
+    attributes:
+      label: Last time it worked
+      placeholder: 2026-11-30
