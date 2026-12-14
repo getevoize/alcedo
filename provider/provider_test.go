@@ -1,0 +1,105 @@
+package provider
+
+import (
+	"strings"
+	"testing"
+)
+
+const valid = `
+id: example-shop
+name: Example Shop
+schema: 1
+domains: [accounts.example.com, shop.example.com]
+sign_in:
+  url: https://accounts.example.com/login
+  signed_in: "[data-testid=user-menu]"
+key: number
+steps:
+  - navigate: https://shop.example.com/account/invoices
+  - wait_for: table.invoices
+  - extract:
+      each: table.invoices tbody tr
+      min: 1
+      fields:
+        number: { selector: "td:nth-child(1)" }
+        date:   { selector: "td:nth-child(2)", type: date, format: "dd.MM.yyyy" }
+        amount: { selector: "td:nth-child(3)", type: money }
+        file:   { selector: "a.pdf", attr: href }
+  - download: { from: file }
+`
+
+func TestParseAcceptsValidProvider(t *testing.T) {
+	p, err := Parse([]byte(valid))
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if len(p.Steps) != 4 || p.Steps[2].Extract == nil || p.Steps[3].Download.From != "file" {
+		t.Fatalf("steps decoded wrong: %+v", p.Steps)
+	}
+	if got := p.Steps[2].Extract.Fields["date"].Format; got != "dd.MM.yyyy" {
+		t.Fatalf("date format = %q", got)
+	}
+}
+
+func TestParseRejectsUnsafeOrBrokenProviders(t *testing.T) {
+	tests := []struct {
+		name, from, to, wantErr string
+	}{
+		{"navigate to a lookalike host",
+			"https://shop.example.com/account/invoices", "https://shop.example.com.attacker.net/x",
+			`host "shop.example.com.attacker.net" is not in domains`},
+		{"navigate with the domain only in the path",
+			"https://shop.example.com/account/invoices", "https://attacker.net/shop.example.com",
+			`host "attacker.net" is not in domains`},
+		{"navigate over plain http",
+			"https://shop.example.com/account/invoices", "http://shop.example.com/account/invoices",
+			"must be an absolute https URL"},
+		{"credentials in a URL",
+			"https://shop.example.com/account/invoices", "https://user:pw@shop.example.com/",
+			"must be an absolute https URL"},
+		{"template in a URL",
+			"https://shop.example.com/account/invoices", "https://shop.example.com/?p={{ password }}",
+			"must not contain templates"},
+		{"sign-in page off domain",
+			"https://accounts.example.com/login", "https://login.example.org/",
+			`sign_in.url: host "login.example.org" is not in domains`},
+		{"unknown step",
+			"- wait_for: table.invoices", "- evaluate: document.cookie",
+			`unknown step "evaluate"`},
+		{"unknown key inside a step",
+			"min: 1", "min: 1\n      script: x",
+			"field script not found"},
+		{"download from a missing field",
+			"download: { from: file }", "download: { from: pdf }",
+			`download.from "pdf" must name a field`},
+		{"key that is never extracted",
+			"key: number", "key: invoice_no",
+			`key "invoice_no" must name an extracted field`},
+		{"wildcard domain",
+			"domains: [accounts.example.com, shop.example.com]", "domains: [accounts.example.com, shop.example.com, \"*.example.com\"]",
+			`domain "*.example.com" must be a plain lowercase hostname`},
+		{"unknown field type",
+			"type: money", "type: currency",
+			`type "currency" must be one of`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if !strings.Contains(valid, tt.from) {
+				t.Fatalf("fixture does not contain %q", tt.from)
+			}
+			_, err := Parse([]byte(strings.Replace(valid, tt.from, tt.to, 1)))
+			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("error = %v, want it to contain %q", err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestParseRequiresExtractAndDownload(t *testing.T) {
+	noDownload := strings.Replace(valid, "  - download: { from: file }\n", "", 1)
+	_, err := Parse([]byte(noDownload))
+	if err == nil || !strings.Contains(err.Error(), "must extract invoices and download them") {
+		t.Fatalf("error = %v", err)
+	}
+}
