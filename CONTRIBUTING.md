@@ -43,6 +43,8 @@ go run ./runner validate providers
 
 Keep each pull request to one change, and fill in every section of the template: what changed, why, where a reviewer needs to look closely, and how to test it. Write commit messages that say what changed and why in plain words.
 
+Commit messages, pull requests, and issues are public and permanent. Describe the change and why it matters for the project, and leave out internal discussions, unrelated context, and personal details.
+
 ## Reviews
 
 Every pull request runs tests, a dependency audit, and CodeQL. A maintainer reviews and merges it. Maintainers can also request an AI review by adding the `ai:review` label; the label is removed when the review is posted, so adding it again requests a fresh one. The AI review is a second opinion, not an approval.
