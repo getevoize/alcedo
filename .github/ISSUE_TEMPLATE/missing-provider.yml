@@ -1,0 +1,45 @@
+name: Missing provider
+description: Ask for a vendor whose invoices Alcedo can't fetch yet.
+title: "Missing provider: "
+labels: [provider, missing-provider]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste passwords, invoice contents, or screenshots with personal data into this issue.
+  - type: input
+    id: vendor
+    attributes:
+      label: Vendor
+      placeholder: Spotify
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Where are the invoices?
+      description: The page you open to download invoices, after signing in.
+      placeholder: https://www.spotify.com/account/order-history/
+    validations:
+      required: true
+  - type: dropdown
+    id: signin
+    attributes:
+      label: How do you sign in?
+      multiple: true
+      options:
+        - Email and password
+        - Two-factor code (app or SMS)
+        - Passkey
+        - Sign in with Google, Apple, or Microsoft
+        - Other
+  - type: dropdown
+    id: record
+    attributes:
+      label: Can you record a session?
+      description: A provider is drafted from one recorded, scrubbed session. CONTRIBUTING.md explains how.
+      options:
+        - Yes, I can record one
+        - No, but I can test a draft
+        - No
+    validations:
+      required: true

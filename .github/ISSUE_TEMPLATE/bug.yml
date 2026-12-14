@@ -1,0 +1,35 @@
+name: Bug report
+description: Something in Alcedo itself doesn't work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Click …
+  - type: input
+    id: version
+    attributes:
+      label: Alcedo version or commit
+  - type: dropdown
+    id: install
+    attributes:
+      label: Where does it run?
+      options:
+        - evoize (hosted)
+        - Self-hosted with Docker
+        - Local development
