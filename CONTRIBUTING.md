@@ -2,6 +2,8 @@
 
 Thanks for helping. The most useful contribution is a provider for a vendor you use; fixes and features are welcome too.
 
+Alcedo is licensed under the [AGPL-3.0](LICENSE). By opening a pull request, you agree that your contribution is licensed under the same terms.
+
 ## Set up your machine
 
 You need Go 1.27 or newer, Node.js LTS, Git, PostgreSQL, and the Laravel CLI:

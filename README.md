@@ -1,4 +1,4 @@
-# Alcedo
+# Alcedo by evoize
 
 Alcedo fetches invoices from vendor portals at the click of a button and hands them to the tools that do your bookkeeping, such as evoize. You sign in on the vendor's real page through a live view when your session has expired; Alcedo keeps only the session, never your password.
 
@@ -26,3 +26,11 @@ cd app && cp .env.example .env && laravel key:generate && laravel migrate && lar
 go test ./provider/... ./runner/... ./app/...
 go run ./runner validate providers
 ```
+
+## License
+
+Copyright (C) 2026 evoize
+
+Alcedo is free software: you can redistribute it and modify it under the terms of the [GNU Affero General Public License, version 3](LICENSE). If you run a modified version of Alcedo for others over a network, you must offer them its source code.
+
+`app/` started from Laravel's MIT-licensed application starter; its notice is in [`app/LICENSE-laravel-starter.md`](app/LICENSE-laravel-starter.md).
