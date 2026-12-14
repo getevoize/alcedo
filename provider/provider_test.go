@@ -1,6 +1,8 @@
 package provider
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -93,6 +95,40 @@ func TestParseRejectsUnsafeOrBrokenProviders(t *testing.T) {
 				t.Fatalf("error = %v, want it to contain %q", err, tt.wantErr)
 			}
 		})
+	}
+}
+
+func TestLoadDirKeepsValidProvidersAndReportsTheRest(t *testing.T) {
+	dir := t.TempDir()
+	write := func(folder, content string) {
+		if err := os.MkdirAll(filepath.Join(dir, folder), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, folder, "provider.yaml"), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("example-shop", valid)
+	write("zebra-mobile", strings.NewReplacer("example-shop", "zebra-mobile", "Example Shop", "Zebra Mobile").Replace(valid))
+	write("broken", strings.Replace(valid, "id: example-shop", "id: broken\nscript: x", 1))
+	write("renamed", valid)
+
+	catalog, err := LoadDir(dir)
+
+	if got := len(catalog.All()); got != 2 {
+		t.Fatalf("valid providers = %d, want 2", got)
+	}
+	if catalog.All()[0].ID != "example-shop" || catalog.All()[1].ID != "zebra-mobile" {
+		t.Fatalf("providers not sorted by name: %s, %s", catalog.All()[0].ID, catalog.All()[1].ID)
+	}
+	if _, ok := catalog.Get("zebra-mobile"); !ok {
+		t.Fatal("Get(zebra-mobile) not found")
+	}
+	if _, ok := catalog.Get("broken"); ok {
+		t.Fatal("Get(broken) found an invalid provider")
+	}
+	if err == nil || !strings.Contains(err.Error(), "field script not found") || !strings.Contains(err.Error(), `must match its folder "renamed"`) {
+		t.Fatalf("error = %v, want both invalid providers reported", err)
 	}
 }
 
