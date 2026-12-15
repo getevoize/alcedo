@@ -36,9 +36,6 @@ func Store(r *web.Request) *web.Response {
 
 	key := "login:" + form.Email + "|" + r.IP()
 
-	// Counting the attempt before the password check, in one atomic step,
-	// keeps concurrent requests from all getting past the limit. A successful
-	// sign-in clears the count again.
 	if _, err := rate.Attempt(r, key, rate.PerMinute(5)); err != nil {
 		if tooMany, ok := errors.AsType[*rate.TooManyAttemptsError](err); ok {
 			return web.Fail(tooMany.On("email", "Too many sign-in attempts. Please try again in a minute."))

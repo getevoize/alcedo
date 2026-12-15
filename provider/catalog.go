@@ -25,8 +25,6 @@ func NewCatalog(providers ...*Provider) *Catalog {
 // valid providers together with an error describing every invalid one, so a
 // single broken definition doesn't take the others down.
 func LoadDir(dir string) (*Catalog, error) {
-	// Unlike filepath.Glob, ReadDir reports a missing or unreadable directory,
-	// so a wrong path isn't mistaken for an empty catalog.
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return NewCatalog(), err
