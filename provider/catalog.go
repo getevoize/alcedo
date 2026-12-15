@@ -25,8 +25,10 @@ func NewCatalog(providers ...*Provider) *Catalog {
 // valid providers together with an error describing every invalid one, so a
 // single broken definition doesn't take the others down.
 func LoadDir(dir string) (*Catalog, error) {
-	if _, err := os.Stat(dir); err != nil {
+	if info, err := os.Stat(dir); err != nil {
 		return NewCatalog(), err
+	} else if !info.IsDir() {
+		return NewCatalog(), fmt.Errorf("%s is not a directory", dir)
 	}
 	files, err := filepath.Glob(filepath.Join(dir, "*", "provider.yaml"))
 	if err != nil {

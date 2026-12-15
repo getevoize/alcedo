@@ -157,6 +157,9 @@ func TestLoadDirReportsAMissingDirectory(t *testing.T) {
 	if _, err := LoadDir(filepath.Join(t.TempDir(), "missing")); err == nil {
 		t.Fatal("LoadDir(missing directory) returned no error")
 	}
+	if _, err := LoadDir(filepath.Join("testdata", "..", "catalog.go")); err == nil {
+		t.Fatal("LoadDir(file) returned no error")
+	}
 
 	catalog, err := LoadDir(t.TempDir())
 	if err != nil || len(catalog.All()) != 0 {
