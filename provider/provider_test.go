@@ -1,6 +1,8 @@
 package provider
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -96,10 +98,71 @@ func TestParseRejectsUnsafeOrBrokenProviders(t *testing.T) {
 	}
 }
 
+func TestLoadDirKeepsValidProvidersAndReportsTheRest(t *testing.T) {
+	dir := t.TempDir()
+	write := func(folder, content string) {
+		if err := os.MkdirAll(filepath.Join(dir, folder), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, folder, "provider.yaml"), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("example-shop", valid)
+	write("zebra-mobile", strings.NewReplacer("example-shop", "zebra-mobile", "Example Shop", "Zebra Mobile").Replace(valid))
+	write("broken", strings.Replace(valid, "id: example-shop", "id: broken\nscript: x", 1))
+	write("renamed", valid)
+
+	catalog, err := LoadDir(dir)
+
+	if got := len(catalog.All()); got != 2 {
+		t.Fatalf("valid providers = %d, want 2", got)
+	}
+	if catalog.All()[0].ID != "example-shop" || catalog.All()[1].ID != "zebra-mobile" {
+		t.Fatalf("providers not sorted by name: %s, %s", catalog.All()[0].ID, catalog.All()[1].ID)
+	}
+	if _, ok := catalog.Get("zebra-mobile"); !ok {
+		t.Fatal("Get(zebra-mobile) not found")
+	}
+	if _, ok := catalog.Get("broken"); ok {
+		t.Fatal("Get(broken) found an invalid provider")
+	}
+	if err == nil || !strings.Contains(err.Error(), "field script not found") || !strings.Contains(err.Error(), `must match its folder "renamed"`) {
+		t.Fatalf("error = %v, want both invalid providers reported", err)
+	}
+}
+
 func TestParseRequiresExtractAndDownload(t *testing.T) {
 	noDownload := strings.Replace(valid, "  - download: { from: file }\n", "", 1)
 	_, err := Parse([]byte(noDownload))
 	if err == nil || !strings.Contains(err.Error(), "must extract invoices and download them") {
 		t.Fatalf("error = %v", err)
+	}
+}
+
+func TestURLErrorsDoNotRepeatTheURL(t *testing.T) {
+	for _, to := range []string{
+		"https://ada:hunter2@shop.example.com/?token=s3cret",
+		"https://shop.example.com/?token=s3cret&p={{ password }}",
+		"http://shop.example.com/?token=s3cret",
+	} {
+		_, err := Parse([]byte(strings.Replace(valid, "https://shop.example.com/account/invoices", to, 1)))
+		if err == nil || strings.Contains(err.Error(), "hunter2") || strings.Contains(err.Error(), "s3cret") {
+			t.Errorf("%s: error = %v, want a rejection that leaves out the URL", to, err)
+		}
+	}
+}
+
+func TestLoadDirReportsAMissingDirectory(t *testing.T) {
+	if _, err := LoadDir(filepath.Join(t.TempDir(), "missing")); err == nil {
+		t.Fatal("LoadDir(missing directory) returned no error")
+	}
+	if _, err := LoadDir("catalog.go"); err == nil {
+		t.Fatal("LoadDir(file) returned no error")
+	}
+
+	catalog, err := LoadDir(t.TempDir())
+	if err != nil || len(catalog.All()) != 0 {
+		t.Fatalf("LoadDir(empty directory) = %d providers, %v; want none and no error", len(catalog.All()), err)
 	}
 }
