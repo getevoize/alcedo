@@ -1,4 +1,24 @@
+```text
+       ___
+   .-'`   `'-.______________
+  /    (o)    ______________>        /\        _                               _
+ |          .'                      /  \      | |                             | |
+ |         /                       / /\ \     | |                             | |
+  \       |                       / /  \ \    | |    _____     _____      ____| |    _____
+   \  \\\  \                     / /____\ \   | |   / ____|   / ___ \    / ___  |   / ___ \
+    '. \\\  \                   |  ______  |  | |  | |       | |___| |  | |   | |  | |   | |
+      '-.___ \                  | |      | |  | |  | |       |  _____/  | |   | |  | |   | |
+         ||  `\                 | |      | |  | |  | |____   | |_____   | |___| |  | |___| |
+         ||    `                |_|      |_|  |_|   \_____|   \______|   \______|   \_____/
+~~~~~~~~~||~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+```
+
 # Alcedo by evoize
+
+![Status: alpha](https://img.shields.io/badge/status-alpha-orange)
+
+> [!WARNING]
+> Alcedo is in alpha and not usable yet. It is under active development, and features, the provider format, and the database schema still change without notice.
 
 Alcedo fetches invoices from vendor portals at the click of a button and hands them to the tools that do your bookkeeping, such as evoize. You sign in on the vendor's real page through a live view when your session has expired; Alcedo keeps only the session, never your password.
 
