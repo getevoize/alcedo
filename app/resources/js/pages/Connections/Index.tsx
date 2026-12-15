@@ -1,87 +1,113 @@
 import { Link } from '@inertiajs/react';
+import { MoreHorizontal, Plug, Plus, Trash2 } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 
-import AppLayout from '../../layouts/AppLayout';
-import type { ConnectionStatus } from '../../types';
-
-interface Connection {
-    id: number;
-    name: string;
-    provider: string;
-    provider_name: string;
-    status: ConnectionStatus;
-    last_fetched_at: string | null;
-}
-
-const statuses: Record<ConnectionStatus, { label: string; tone: string }> = {
-    ok: { label: 'Up to date', tone: 'bg-emerald-50 text-emerald-800 ring-emerald-600/20' },
-    sign_in_required: { label: 'Sign-in required', tone: 'bg-amber-50 text-amber-800 ring-amber-600/20' },
-    layout_changed: { label: 'Provider needs an update', tone: 'bg-red-50 text-red-800 ring-red-600/20' },
-    vendor_unavailable: { label: 'Vendor unavailable', tone: 'bg-gray-100 text-gray-700 ring-gray-500/20' },
-};
+import { ConnectionStatus } from '@/components/connection-status';
+import { ProviderIcon } from '@/components/provider-icon';
+import { RemoveConnectionDialog } from '@/components/remove-connection';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import AppLayout from '@/layouts/AppLayout';
+import type { Connection } from '@/types';
 
 export default function Index({ connections }: { connections: Connection[] }) {
     const addButton = (
-        <Link
-            href="/connections/create"
-            className="inline-flex items-center rounded-md bg-sky-700 px-3.5 py-2 text-sm font-medium text-white hover:bg-sky-800"
-        >
-            Add connection
-        </Link>
+        <Button size="sm" asChild>
+            <Link href="/connections/create">
+                <Plus />
+                Add connection
+            </Link>
+        </Button>
     );
 
     return (
         <AppLayout title="Connections" actions={connections.length > 0 && addButton}>
             {connections.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
-                    <h2 className="text-base font-semibold text-gray-900">No connections yet</h2>
-                    <p className="mx-auto mt-1 mb-6 max-w-sm text-sm text-gray-500">
-                        Add a connection for each vendor account you get invoices from. You sign in on the vendor's own
-                        page; Alcedo never stores your password.
-                    </p>
-                    {addButton}
-                </div>
+                <EmptyState action={addButton} />
             ) : (
-                <ul className="divide-y divide-gray-200 overflow-hidden rounded-xl border border-gray-200 bg-white">
-                    {connections.map((connection) => (
-                        <ConnectionRow key={connection.id} connection={connection} />
-                    ))}
-                </ul>
+                <div className="grid gap-3">
+                    <p className="text-xs font-medium text-muted-foreground">
+                        {connections.length} {connections.length === 1 ? 'connection' : 'connections'}
+                    </p>
+                    <ul className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs">
+                        {connections.map((connection) => (
+                            <ConnectionRow key={connection.id} connection={connection} />
+                        ))}
+                    </ul>
+                </div>
             )}
         </AppLayout>
     );
 }
 
+function EmptyState({ action }: { action: ReactNode }) {
+    return (
+        <div className="flex flex-col items-center rounded-xl border border-dashed px-6 py-20 text-center">
+            <span className="mb-5 inline-flex size-11 items-center justify-center rounded-xl border bg-card shadow-xs">
+                <Plug className="size-5 text-muted-foreground" />
+            </span>
+            <h2 className="text-sm font-semibold">No connections yet</h2>
+            <p className="mt-1.5 mb-6 max-w-xs text-sm text-muted-foreground">
+                Connect each vendor account you get invoices from. You sign in on the vendor's own page; Alcedo never
+                stores your password.
+            </p>
+            {action}
+        </div>
+    );
+}
+
 function ConnectionRow({ connection }: { connection: Connection }) {
-    const status = statuses[connection.status];
+    const [confirming, setConfirming] = useState(false);
 
     return (
-        <li className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-            <div className="min-w-0">
-                <p className="truncate font-medium text-gray-900">{connection.name}</p>
-                <p className="text-sm text-gray-500">
-                    {connection.provider_name}
-                    {' · '}
+        <li>
+            <div className="flex items-center gap-3 px-4 py-3">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <ProviderIcon id={connection.provider} name={connection.provider_name} />
+                    <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium">{connection.name}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{connection.provider_name}</span>
+                    </span>
+                </div>
+
+                <span className="hidden text-xs text-muted-foreground tabular-nums md:block">
                     {connection.last_fetched_at
-                        ? `Last fetched ${new Date(connection.last_fetched_at).toLocaleDateString()}`
+                        ? `Fetched ${new Date(connection.last_fetched_at).toLocaleDateString()}`
                         : 'Never fetched'}
-                </p>
+                </span>
+
+                <span className="hidden sm:block">
+                    <ConnectionStatus status={connection.status} />
+                </span>
+
+                <div className="flex items-center gap-0.5">
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="size-7 text-muted-foreground"
+                                aria-label={`Actions for ${connection.name}`}
+                            >
+                                <MoreHorizontal />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-40">
+                            <DropdownMenuItem variant="destructive" onSelect={() => setConfirming(true)}>
+                                <Trash2 />
+                                Remove
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
             </div>
 
-            <div className="flex items-center gap-3">
-                <span className={`rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${status.tone}`}>
-                    {status.label}
-                </span>
-                <Link
-                    href={`/connections/${connection.id}`}
-                    method="delete"
-                    as="button"
-                    preserveScroll
-                    onBefore={() => confirm(`Remove ${connection.name}? Its saved session is deleted too.`)}
-                    className="text-sm font-medium text-gray-500 hover:text-red-700"
-                >
-                    Remove
-                </Link>
-            </div>
+            <RemoveConnectionDialog connection={connection} open={confirming} onOpenChange={setConfirming} />
         </li>
     );
 }

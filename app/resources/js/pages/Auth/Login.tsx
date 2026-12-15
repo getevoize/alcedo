@@ -1,27 +1,44 @@
 import { Form, Link } from '@inertiajs/react';
+import { Loader2 } from 'lucide-react';
 
-import { Button, Field, Input } from '../../components/ui';
-import AuthLayout from '../../layouts/AuthLayout';
+import { Field } from '@/components/field';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import AuthLayout from '@/layouts/AuthLayout';
 
 export default function Login() {
     return (
-        <AuthLayout title="Sign in" description="Fetch your invoices from every vendor in one place.">
-            <Form action="/login" method="post" resetOnError={['password']} className="flex flex-col gap-4">
+        <AuthLayout
+            title="Welcome back"
+            description="Sign in to fetch your invoices."
+            footer={
+                <>
+                    No account yet?{' '}
+                    <Link href="/register" className="font-medium text-foreground hover:underline">
+                        Create one
+                    </Link>
+                </>
+            }
+        >
+            <Form action="/login" method="post" resetOnError={['password']} className="grid gap-4">
                 {({ errors, processing }) => (
                     <>
-                        <Field label="Email" error={errors.email}>
+                        <Field label="Email" htmlFor="email" error={errors.email}>
                             <Input
+                                id="email"
                                 type="email"
                                 name="email"
                                 autoComplete="email"
+                                placeholder="you@company.com"
                                 required
                                 autoFocus
                                 aria-invalid={!!errors.email}
                             />
                         </Field>
 
-                        <Field label="Password" error={errors.password}>
+                        <Field label="Password" htmlFor="password" error={errors.password}>
                             <Input
+                                id="password"
                                 type="password"
                                 name="password"
                                 autoComplete="current-password"
@@ -30,29 +47,18 @@ export default function Login() {
                             />
                         </Field>
 
-                        <label className="flex items-center gap-2 text-sm text-gray-700">
-                            <input
-                                type="checkbox"
-                                name="remember"
-                                value="true"
-                                className="size-4 rounded border-gray-300 accent-sky-700"
-                            />
+                        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <input type="checkbox" name="remember" value="true" className="size-3.5 accent-brand" />
                             Keep me signed in
                         </label>
 
-                        <Button type="submit" disabled={processing}>
+                        <Button type="submit" disabled={processing} className="mt-1 w-full">
+                            {processing && <Loader2 className="animate-spin" />}
                             Sign in
                         </Button>
                     </>
                 )}
             </Form>
-
-            <p className="mt-6 text-center text-sm text-gray-500">
-                No account yet?{' '}
-                <Link href="/register" className="font-medium text-sky-700 hover:text-sky-800">
-                    Create one
-                </Link>
-            </p>
         </AuthLayout>
     );
 }
