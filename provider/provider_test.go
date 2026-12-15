@@ -139,3 +139,27 @@ func TestParseRequiresExtractAndDownload(t *testing.T) {
 		t.Fatalf("error = %v", err)
 	}
 }
+
+func TestURLErrorsDoNotRepeatTheURL(t *testing.T) {
+	for _, to := range []string{
+		"https://ada:hunter2@shop.example.com/?token=s3cret",
+		"https://shop.example.com/?token=s3cret&p={{ password }}",
+		"http://shop.example.com/?token=s3cret",
+	} {
+		_, err := Parse([]byte(strings.Replace(valid, "https://shop.example.com/account/invoices", to, 1)))
+		if err == nil || strings.Contains(err.Error(), "hunter2") || strings.Contains(err.Error(), "s3cret") {
+			t.Errorf("%s: error = %v, want a rejection that leaves out the URL", to, err)
+		}
+	}
+}
+
+func TestLoadDirReportsAMissingDirectory(t *testing.T) {
+	if _, err := LoadDir(filepath.Join(t.TempDir(), "missing")); err == nil {
+		t.Fatal("LoadDir(missing directory) returned no error")
+	}
+
+	catalog, err := LoadDir(t.TempDir())
+	if err != nil || len(catalog.All()) != 0 {
+		t.Fatalf("LoadDir(empty directory) = %d providers, %v; want none and no error", len(catalog.All()), err)
+	}
+}

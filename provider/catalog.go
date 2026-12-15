@@ -25,14 +25,20 @@ func NewCatalog(providers ...*Provider) *Catalog {
 // valid providers together with an error describing every invalid one, so a
 // single broken definition doesn't take the others down.
 func LoadDir(dir string) (*Catalog, error) {
-	files, err := filepath.Glob(filepath.Join(dir, "*", "provider.yaml"))
+	// Unlike filepath.Glob, ReadDir reports a missing or unreadable directory,
+	// so a wrong path isn't mistaken for an empty catalog.
+	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return NewCatalog(), err
 	}
 
 	var valid []*Provider
 	var errs []error
-	for _, file := range files {
+	for _, entry := range entries {
+		file := filepath.Join(dir, entry.Name(), "provider.yaml")
+		if info, err := os.Stat(file); err != nil || !info.Mode().IsRegular() {
+			continue
+		}
 		p, err := parseFile(file)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("%s:\n%w", file, err))

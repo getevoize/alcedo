@@ -222,14 +222,15 @@ func (p *Provider) Validate() error {
 // checkURL allows only HTTPS URLs on a declared domain. Hosts match exactly,
 // never by suffix, so accounts.example.com.attacker.net can't pass for
 // accounts.example.com. Template syntax is rejected because nothing secret
-// may ever be placed in a URL.
+// may ever be placed in a URL. Errors never repeat the URL, because it can
+// carry credentials or tokens and these errors end up in logs.
 func (p *Provider) checkURL(raw string) error {
 	if strings.Contains(raw, "{{") {
-		return fmt.Errorf("%q must not contain templates", raw)
+		return errors.New("URL must not contain templates")
 	}
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil {
-		return fmt.Errorf("%q must be an absolute https URL", raw)
+		return errors.New("URL must be an absolute https URL without credentials")
 	}
 	if !slices.Contains(p.Domains, u.Hostname()) || u.Port() != "" {
 		return fmt.Errorf("host %q is not in domains", u.Host)
