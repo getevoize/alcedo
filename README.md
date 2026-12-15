@@ -15,6 +15,11 @@
 
 # Alcedo by evoize
 
+![Status: alpha](https://img.shields.io/badge/status-alpha-orange)
+
+> [!WARNING]
+> Alcedo is in alpha. Features, the provider format, and the database schema can still change without notice, so don't rely on it for production bookkeeping yet.
+
 Alcedo fetches invoices from vendor portals at the click of a button and hands them to the tools that do your bookkeeping, such as evoize. You sign in on the vendor's real page through a live view when your session has expired; Alcedo keeps only the session, never your password.
 
 Coverage grows through providers: small declarative YAML files that say where a vendor's invoices are. Anyone can request a missing provider, an AI drafts it from a recorded session, and a human reviews it before it ships.
