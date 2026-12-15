@@ -1,3 +1,18 @@
+```text
+                 ___
+             .-'`   `'-.______________
+            /    (o)    ______________>
+           |          .'
+           |         /
+            \       |
+             \  \\\  \
+              '. \\\  \
+                '-.___ \
+                   ||  `\
+                   ||    `
+    ~~~~~~~~~~~~~~~||~~~~~~~~~~~~~
+```
+
 # Alcedo by evoize
 
 Alcedo fetches invoices from vendor portals at the click of a button and hands them to the tools that do your bookkeeping, such as evoize. You sign in on the vendor's real page through a live view when your session has expired; Alcedo keeps only the session, never your password.
