@@ -65,18 +65,15 @@ function ConnectionRow({ connection }: { connection: Connection }) {
     const [confirming, setConfirming] = useState(false);
 
     return (
-        <li className="relative transition-colors hover:bg-accent/40">
+        <li>
             <div className="flex items-center gap-3 px-4 py-3">
-                <Link
-                    href={`/connections/${connection.id}`}
-                    className="flex min-w-0 flex-1 items-center gap-3 after:absolute after:inset-0"
-                >
+                <div className="flex min-w-0 flex-1 items-center gap-3">
                     <ProviderIcon id={connection.provider} name={connection.provider_name} />
                     <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">{connection.name}</span>
                         <span className="block truncate text-xs text-muted-foreground">{connection.provider_name}</span>
                     </span>
-                </Link>
+                </div>
 
                 <span className="hidden text-xs text-muted-foreground tabular-nums md:block">
                     {connection.last_fetched_at
@@ -88,7 +85,7 @@ function ConnectionRow({ connection }: { connection: Connection }) {
                     <ConnectionStatus status={connection.status} />
                 </span>
 
-                <div className="relative flex items-center gap-0.5">
+                <div className="flex items-center gap-0.5">
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button
