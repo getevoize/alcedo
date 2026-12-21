@@ -119,7 +119,7 @@ jobs:
     steps:
       - name: Post the review
         if: needs.review.result == 'success' && needs.review.outputs.review != ''
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           REVIEW: ${{ needs.review.outputs.review }}
         with:
