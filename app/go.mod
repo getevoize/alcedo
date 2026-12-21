@@ -6,7 +6,7 @@ ignore ./node_modules
 
 require (
 	alcedo/provider v0.0.0-00010101000000-000000000000
-	go.laravel.com v0.3.0
+	go.laravel.com v0.4.0
 )
 
 require (
